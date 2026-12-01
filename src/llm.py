@@ -1,10 +1,16 @@
 # Archivo: src/llm.py — Genera un reporte en lenguaje natural mediante la API
 # local de Ollama. Recibe los resultados calculados por app.py y no participa
 # en la captura ni en la predicción del modelo.
+import os
+
 import requests
 
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
+# La URL puede cambiarse desde el instalador o el entorno sin modificar el código.
+OLLAMA_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://localhost:11434/api/generate"
+)
 MODEL_NAME = "llama3.2:1b"
 
 
