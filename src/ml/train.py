@@ -1,3 +1,6 @@
+# Archivo: src/ml/train.py — Entrena el autoencoder con el CSV de características
+# producido por build_dataset.py y guarda modelo, escalador y umbral para que
+# predict.py pueda usarlos durante la aplicación.
 import os
 import json
 import pandas as pd
@@ -6,6 +9,7 @@ import torch.nn as nn
 import torch.optim as optim
 
 from src.ml.model import Autoencoder
+from src.ml.preprocess import apply_scaler, fit_scaler
 
 
 DATASET_PATH = "data/processed/training_features.csv"
@@ -15,6 +19,7 @@ THRESHOLD_PATH = "models/threshold.json"
 
 
 def load_dataset():
+    # Carga y valida que exista un dataset de entrenamiento no vacío.
     if not os.path.exists(DATASET_PATH):
         raise FileNotFoundError(
             f"Dataset not found at {DATASET_PATH}. Run build_dataset.py first."
@@ -29,29 +34,24 @@ def load_dataset():
 
 
 def normalize_data(df):
-    mean = df.mean()
-    std = df.std()
-
-    # Avoid division by zero
-    std = std.replace(0, 1)
-
-    normalized_df = (df - mean) / std
-
-    scaler = {
-        "mean": mean.to_dict(),
-        "std": std.to_dict(),
-        "columns": list(df.columns)
-    }
-
+    # Ajusta el escalador con el dataset y transforma sus valores antes del entrenamiento.
+    scaler = fit_scaler(df)
+    normalized_df = pd.DataFrame(
+        apply_scaler(df.values, scaler),
+        columns=df.columns,
+        index=df.index
+    )
     return normalized_df, scaler
 
 
 def save_scaler(scaler):
+    # Persiste medias, desviaciones y nombres de columnas en formato JSON.
     with open(SCALER_PATH, "w") as file:
         json.dump(scaler, file, indent=4)
 
 
 def calculate_training_errors(model, X):
+    # Obtiene el error de reconstrucción de cada muestra del entrenamiento.
     model.eval()
 
     with torch.no_grad():
@@ -62,14 +62,20 @@ def calculate_training_errors(model, X):
 
 
 def save_threshold(errors, percentile=95):
+    # Guarda el percentil elegido de los errores como umbral de anomalía.
     threshold = torch.quantile(
         errors,
         percentile / 100
     ).item()
+    quantiles = torch.quantile(
+        errors,
+        torch.linspace(0, 1, 101)
+    ).tolist()
 
     threshold_data = {
         "threshold": threshold,
-        "percentile": percentile
+        "percentile": percentile,
+        "error_quantiles": quantiles,
     }
 
     with open(THRESHOLD_PATH, "w") as file:
@@ -79,6 +85,7 @@ def save_threshold(errors, percentile=95):
 
 
 def train_model(epochs=300, learning_rate=0.001):
+    # Entrena el autoencoder y guarda sus pesos, escalador y umbral de decisión.
     os.makedirs("models", exist_ok=True)
 
     df = load_dataset()

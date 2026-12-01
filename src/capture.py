@@ -1,3 +1,6 @@
+# Archivo: src/capture.py — Captura paquetes con Scapy y convierte cada paquete
+# en un diccionario de metadatos. Sus resultados alimentan a src/stats.py,
+# src/ml/features.py y, de forma indirecta, a app.py y src/ml/predict.py.
 from scapy.all import sniff
 from scapy.layers.l2 import Ether, ARP
 from scapy.layers.inet import IP, TCP, UDP, ICMP
@@ -12,6 +15,7 @@ PROTOCOL_MAP = {
 
 
 def get_protocol_name(packet):
+    # Identifica el protocolo principal del paquete según las capas presentes.
     if TCP in packet:
         return "TCP"
     if UDP in packet:
@@ -28,6 +32,7 @@ def get_protocol_name(packet):
 
 
 def get_payload_size(packet):
+    # Calcula el tamaño de la carga útil de las capas soportadas.
     try:
         if TCP in packet:
             return len(packet[TCP].payload)
@@ -43,6 +48,8 @@ def get_payload_size(packet):
 
 
 def parse_packet(packet):
+    # Extrae direcciones, puertos, tamaños, tiempos y banderas de un paquete.
+    # Si ocurre un error, conserva la información disponible y marca el estado.
     timestamp = float(packet.time)
 
     data = {
@@ -110,6 +117,8 @@ def parse_packet(packet):
 
 
 def capture_packets(count=50, interface=None, timeout=None):
+    # Captura una cantidad limitada de paquetes, los procesa y separa los
+    # registros válidos de los paquetes que no pudieron analizarse.
     packets = sniff(
         count=count,
         iface=interface,

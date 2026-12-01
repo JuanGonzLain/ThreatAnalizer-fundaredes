@@ -1,3 +1,6 @@
+# Archivo: src/llm.py — Genera un reporte en lenguaje natural mediante la API
+# local de Ollama. Recibe los resultados calculados por app.py y no participa
+# en la captura ni en la predicción del modelo.
 import requests
 
 
@@ -6,6 +9,8 @@ MODEL_NAME = "llama3.2:1b"
 
 
 def generate_network_report(metrics, prediction, protocol_stats, top_flows):
+    # Construye un prompt con métricas, predicción, protocolos y flujos, y lo
+    # envía al modelo local para obtener un resumen comprensible.
     prompt = f"""
 You are a cybersecurity assistant integrated into a network traffic analyzer.
 

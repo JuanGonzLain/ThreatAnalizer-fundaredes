@@ -6,7 +6,7 @@ A Streamlit dashboard for capturing a small live sample of network traffic, summ
 
 ## Features
 
-- **Live packet capture:** captures up to 50 packets per dashboard capture using Scapy.
+- **Live packet capture:** captures up to 500 packets per dashboard capture using Scapy.
 - **Traffic summary:** shows packet count, average payload size, average inter-arrival time, number of protocols, parser-discarded packets, and model threat score.
 - **Protocol statistics:** packet counts, traffic share, average payload size, and total bytes by protocol.
 - **Top flows:** ranks source/destination IP and port plus protocol by packet and byte counts.
@@ -74,21 +74,27 @@ From the project root:
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Use **Start Live Capture** to capture traffic, then **Generate Report** if Ollama is configured. The capture currently has a packet-count limit of 50 and no timeout, so it can continue waiting if traffic is quiet. Scapy uses its default capture interface; the app currently does not expose an interface selector.
+Use **Start Live Capture** to capture traffic, then **Generate Report** if Ollama is configured. The capture currently has a packet-count limit of 500 and no timeout, so it can continue waiting if traffic is quiet. Scapy uses its default capture interface; the app currently does not expose an interface selector.
 
 ## Optional: build a dataset and train the model
 
-The repository includes the model artifacts used by prediction under `models/`. To create more training samples, run:
+The repository includes the model artifacts used by prediction under `models/`. To build features from the offline PCAP and train the model, run these commands from the project root.
+
+Linux:
+
+```bash
+.venv/bin/python -m src.ml.build_dataset
+.venv/bin/python -m src.ml.train
+```
+
+Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.ml.build_dataset
-```
-
-By default, this captures 30 windows of 50 packets, waits 2 seconds between windows, and appends feature rows to `data/processed/training_features.csv`. Review your capture conditions and the dataset before training. To train and replace the model artifacts:
-
-```powershell
 .\.venv\Scripts\python.exe -m src.ml.train
 ```
+
+The dataset builder reads all packets from `data/dataset/Monday-WorkingHours.pcap` offline in windows of 500 packets and writes feature rows to `data/processed/training_features.csv`. It builds a temporary CSV and replaces the existing one only after the entire PCAP has been processed successfully, so old 50-packet samples are not mixed with the new 500-packet samples and an interrupted run preserves the previous file. Offline dataset generation does not require live packet-capture permissions. The final window may contain fewer than 500 packets. The PCAP contains about 11 million packets, so dataset generation may take a long time; review the generated CSV before training. Training replaces the model artifacts.
 
 Training uses 300 epochs by default and sets the anomaly threshold to the 95th percentile of reconstruction errors on the training data. The training data should represent the traffic you consider normal; contaminated or unrepresentative data can make anomaly scores misleading. Keep the model, scaler, and threshold from the same training run together:
 
@@ -115,6 +121,7 @@ The dashboard's **Dropped Packets** value is the count of packets the parser dis
 app.py                       Streamlit application
 requirements.txt             Pinned Python dependencies
 data/processed/              Feature dataset used for training
+data/dataset/                Offline PCAP used to build training features
 models/                      Trained model, scaler, and threshold
 src/capture.py               Packet capture and parsing
 src/stats.py                 Traffic metrics and aggregation

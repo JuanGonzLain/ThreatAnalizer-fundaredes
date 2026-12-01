@@ -3,6 +3,12 @@
 venv/
 env/
 
+# In-progress offline feature dataset
+data/processed/training_features.csv.tmp
+
+# Offline PCAP used only to regenerate the training dataset
+data/dataset/
+
 # Python bytecode and caches
 __pycache__/
 *.py[cod]

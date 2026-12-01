@@ -1,4 +1,8 @@
+# Archivo: app.py — Interfaz Streamlit y punto de orquestación de Threat Analyzer.
+# Recibe datos de src/capture.py, src/stats.py y src/ml/predict.py; envía los
+# resúmenes a src/llm.py cuando el usuario solicita un reporte.
 import streamlit as st
+import pandas as pd
 
 from src.capture import capture_packets
 from src.stats import get_basic_metrics, get_protocol_statistics, get_top_flows
@@ -31,7 +35,7 @@ with col_btn2:
 
 if start_live:
     with st.spinner("Capturing packets..."):
-        capture_result = capture_packets(count=50)
+        capture_result = capture_packets(count=500)
 
     packets = capture_result["packets"]
 
@@ -99,6 +103,22 @@ st.metric("Model Status", live_prediction["status"])
 with st.expander("Model Details"):
     st.write("Reconstruction Error:", live_prediction.get("reconstruction_error", 0))
     st.write("Threshold:", live_prediction.get("threshold", 0))
+    st.write("Error ratio:", live_prediction.get("error_ratio", 0))
+
+    z_scores = live_prediction.get("z_scores", {})
+    feature_error_share = live_prediction.get("feature_error_share", {})
+    if feature_error_share:
+        feature_details = pd.DataFrame([
+            {
+                "Feature": feature,
+                "Z-score": z_scores.get(feature),
+                "Error share": share,
+            }
+            for feature, share in feature_error_share.items()
+        ]).sort_values("Error share", ascending=False)
+        st.dataframe(feature_details, use_container_width=True)
+    else:
+        st.write("Z-scores:", z_scores)
 
 
 # PROTOCOL STATS

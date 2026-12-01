@@ -1,9 +1,13 @@
+# Archivo: src/ml/features.py — Convierte paquetes parseados en el vector de
+# 10 características usado por el autoencoder. Usa src/stats.py para obtener
+# métricas y es llamado por build_dataset.py y predict.py.
 import numpy as np
 from src.stats import build_dataframe, get_basic_metrics
 
 #función para construir un vector de características a partir de la lista de paquetes capturados y la información de captura, este vector se puede utilizar 
 #como entrada para el modelo de machine learning para la detección de amenazas, incluye métricas básicas y conteos de protocolos específicos
 def build_feature_vector(packets, capture_info=None): 
+    # Reúne métricas generales y conteos de TCP, UDP, ICMP, ARP y paquetes L2.
     df = build_dataframe(packets)
     metrics = get_basic_metrics(packets, capture_info)
 

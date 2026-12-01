@@ -1,8 +1,12 @@
+# Archivo: src/stats.py — Calcula métricas, estadísticas de protocolos y flujos
+# a partir de los diccionarios creados por src/capture.py. Sus resultados se
+# muestran en app.py y también alimentan src/ml/features.py.
 import pandas as pd
 
 #función para construir un dataframe a partir de la lista de paquetes capturados,
 #esto facilita el análisis y la visualización de los datos en Streamlit
 def build_dataframe(packets): 
+    # Convierte los paquetes parseados en un DataFrame para facilitar su análisis.
     if not packets:
         return pd.DataFrame()
 
@@ -11,6 +15,7 @@ def build_dataframe(packets):
 #función para calcular métricas básicas a partir de la lista de paquetes capturados y 
 #la información de captura segun el protocolo, tamaño, tiempo entre paquetes, etc
 def get_basic_metrics(packets, capture_info=None): 
+    # Calcula volumen, carga útil, intervalos, protocolos y paquetes descartados.
     df = build_dataframe(packets) #variable que almacena el dataframe construido a partir de la lista de paquetes capturados
 
     if df.empty: #condición para verificar si el dataframe está vacío, si es así, devuelve un diccionario con métricas predeterminadas
@@ -50,6 +55,7 @@ def get_basic_metrics(packets, capture_info=None):
 
 
 def get_protocol_statistics(packets):
+    # Agrupa los paquetes por protocolo y resume conteos, porcentajes y bytes.
     df = build_dataframe(packets)
 
     if df.empty:
@@ -98,6 +104,7 @@ def get_protocol_statistics(packets):
 
 
 def get_top_flows(packets, limit=10):
+    # Agrupa por origen, destino, puertos y protocolo, y devuelve los flujos más activos.
     df = build_dataframe(packets)
 
     columns = [
@@ -150,6 +157,7 @@ def get_top_flows(packets, limit=10):
 
 
 def get_layer_statistics(packets):
+    # Agrupa los paquetes por capa de red y calcula su participación porcentual.
     df = build_dataframe(packets)
 
     if df.empty:
