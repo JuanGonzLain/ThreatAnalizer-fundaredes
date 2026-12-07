@@ -17,3 +17,6 @@ __pycache__/
 # Local environment and editor files
 .env
 .vscode/
+
+# Salida generada al compilar el instalador con Inno Setup
+dist/

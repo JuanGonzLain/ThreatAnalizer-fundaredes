@@ -3,8 +3,11 @@
 Estos scripts preparan una instalación local de Windows antes de construir el
 instalador `.exe` con Inno Setup.
 
-Actualmente son scripts de preparación y lanzamiento; todavía no son el
-instalador `.exe` final.
+El archivo [ThreatAnalyzer.iss](./ThreatAnalyzer.iss) es la plantilla del
+instalador `.exe`. Inno Setup copia primero los archivos de la aplicación y
+después ejecuta `install.ps1` para preparar las dependencias.
+
+Los scripts también pueden ejecutarse directamente durante el desarrollo.
 
 ## Uso durante desarrollo
 
@@ -18,6 +21,16 @@ Set-ExecutionPolicy -Scope Process Bypass
 instala Ollama mediante su script oficial y descarga `llama3.2:1b` desde
 Internet. `launch.ps1` comprueba nuevamente Ollama y el modelo antes de abrir
 la aplicación Streamlit.
+
+## Compilación con Inno Setup
+
+En Windows, abre `installer/ThreatAnalyzer.iss` con Inno Setup y selecciona
+**Build > Compile**. El instalador resultante se guarda en `dist/` como
+`ThreatAnalyzer-Setup.exe`.
+
+El `.iss` incluye `app.py`, `src/`, `models/`, `requirements.txt` y los scripts
+del instalador. No incluye `.venv/` ni `data/dataset/`; el entorno virtual y
+las dependencias se crean en el equipo final durante `install.ps1`.
 
 ## Acciones de `install.ps1`
 
