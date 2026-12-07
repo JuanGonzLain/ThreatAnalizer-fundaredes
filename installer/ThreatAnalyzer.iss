@@ -45,15 +45,15 @@ Source: "..\installer\README.md"; DestDir: "{app}\installer"; Flags: ignoreversi
 
 [Icons]
 ; Acceso directo del menú Inicio.
-Name: "{autoprograms}\{#MyAppName}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File \"{app}\installer\launch.ps1\" -AppRoot \"{app}\""; WorkingDir: "{app}"; IconFilename: "{sys}\shell32.dll"; IconIndex: 167
+Name: "{autoprograms}\{#MyAppName}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\launch.ps1"" -AppRoot ""{app}"""; WorkingDir: "{app}"; IconFilename: "{sys}\shell32.dll"; IconIndex: 167
 
 ; Acceso directo opcional en el escritorio.
-Name: "{autodesktop}\{#MyAppName}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File \"{app}\installer\launch.ps1\" -AppRoot \"{app}\""; WorkingDir: "{app}"; IconFilename: "{sys}\shell32.dll"; IconIndex: 167
+Name: "{autodesktop}\{#MyAppName}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\launch.ps1"" -AppRoot ""{app}"""; WorkingDir: "{app}"; IconFilename: "{sys}\shell32.dll"; IconIndex: 167
 
 [Run]
 ; Se ejecuta después de copiar los archivos. Prepara Python, las dependencias,
 ; Ollama, el modelo y Npcap mediante install.ps1.
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File \"{app}\installer\install.ps1\" -AppRoot \"{app}\""; WorkingDir: "{app}"; Flags: waituntilterminated; StatusMsg: "Instalando dependencias de Threat Analyzer..."
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\install.ps1"" -AppRoot ""{app}"""; WorkingDir: "{app}"; Flags: waituntilterminated; StatusMsg: "Instalando dependencias de Threat Analyzer..."
 
 [UninstallDelete]
 ; .venv es generado por install.ps1 y no lo elimina automáticamente Inno Setup.
