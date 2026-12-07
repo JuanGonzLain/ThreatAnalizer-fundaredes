@@ -173,8 +173,20 @@ if ($null -eq $ollama) {
     # Esta operación requiere conexión a Internet y puede mostrar solicitudes
     # de permisos propias del instalador de Ollama.
     Write-Host "Ollama no está instalado. Descargando el instalador oficial..."
-    $ollamaInstallScript = Invoke-WebRequest -Uri $ollamaInstallScriptUrl -UseBasicParsing
-    Invoke-Expression $ollamaInstallScript.Content
+    $ollamaInstallResponse = Invoke-WebRequest -Uri $ollamaInstallScriptUrl -UseBasicParsing
+
+    # Windows PowerShell puede entregar Content como Byte[]. Se convierte a
+    # texto UTF-8 antes de pasarlo a Invoke-Expression.
+    if ($ollamaInstallResponse.Content -is [byte[]]) {
+        $ollamaInstallContent = [System.Text.Encoding]::UTF8.GetString(
+            $ollamaInstallResponse.Content
+        )
+    }
+    else {
+        $ollamaInstallContent = [string]$ollamaInstallResponse.Content
+    }
+
+    Invoke-Expression $ollamaInstallContent
     $ollama = Get-OllamaPath
 }
 
